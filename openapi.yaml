@@ -1,0 +1,11 @@
+openapi: 3.1.0
+info:
+  title: Cards API
+  version: 1.0.0
+paths:
+  /cards/{cardId}:
+    get:
+      summary: Получить информацию по карте
+      responses:
+        '200':
+          description: Успешно
