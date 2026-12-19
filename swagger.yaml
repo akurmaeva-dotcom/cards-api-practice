@@ -72,6 +72,38 @@ paths:
         '404':
           description: Карта не найдена
 
+  /cards/{cardId}/transactions:
+    get:
+      summary: Получить историю операций по карте
+      parameters:
+        - name: cardId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: status
+          in: query
+          required: false          
+          schema:
+            type: string
+            enum: [COMPLETED, PENDING, DECLINED]
+        - name: limit
+          in: query
+          required: false
+          minimum: 1
+          maximum: 100
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Список операций успешно получен
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionListResponse'
+        '404':
+          description: Карта не найдена
+
 components:
   schemas:
     FreezeCardRequest:
@@ -108,3 +140,37 @@ components:
         status:
           type: string
           enum: [ACTIVE, FROZEN]
+    TransactionListResponse:
+      type: object
+      properties:
+        items: 
+          type: array  
+          items:
+          $ref: '#/components/schemas/TransactionItem'          
+        nextCursor:
+          type: string          
+          example: eyJpZCI6MTAwfQ==
+    TransactionItem:
+      type: object
+      required:
+       - transactionId
+       - amount
+       - currency
+       - status
+      properties:
+        transactionId: 
+          type: string          
+          format: uuid
+        amount:
+          type: number          
+          format: double
+          example: 1500.50
+        currency:
+          type: string          
+          minLength: 3
+          maxLength: 3
+          example: RUB
+        status:
+          type: string          
+          enum: [COMPLETED, PENDING, DECLINED]
+          
