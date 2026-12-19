@@ -1,0 +1,110 @@
+openapi: 3.0.3
+info:
+  title: Cards API
+  version: 1.0.0
+paths:
+  /cards/{cardId}:
+    get:
+      summary: Получить информацию по карте
+      responses:
+        '200':
+          description: Успешно
+
+  /cards/{cardId}/freeze:
+    post:
+      summary: Заморозить карту
+      parameters:
+        - name: cardId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FreezeCardRequest'
+      responses:
+        '200':
+          description: Карта заморожена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardStatus'
+        '404':
+          description: Карта не найдена
+
+  /cards/{cardId}/unfreeze:
+    post:
+      summary: Разморозить карту
+      parameters:
+        - name: cardId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UnfreezeCardRequest'
+      responses:
+        '200':
+          description: Карта разморожена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardStatus'
+        '400':
+          description: Неверный код подтверждения
+        '404':
+          description: Карта не найдена
+
+components:
+  schemas:
+    FreezeCardRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          enum: [LOST, STOLEN, SUSPICIOUS_ACTIVITY, OTHER]
+          description: Причина заморозки карты
+          example: LOST
+        comment:
+          type: string
+          maxLength: 255
+          description: Дополнительный комментарий клиента
+          example: Потерял карту в такси
+    UnfreezeCardRequest:
+      type: object
+      required:
+        - confirmationCode
+        - channel
+      properties:
+        confirmationCode:
+          type: string
+          minLength: 6
+          maxLength: 6
+          example: "482910"
+        channel:
+          type: string
+          enum: [MOBILE_APP, WEB_BANK, CALL_CENTER]
+          example: MOBILE_APP
+    CardStatus:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [ACTIVE, FROZEN]
